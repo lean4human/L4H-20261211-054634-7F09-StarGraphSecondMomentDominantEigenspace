@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $m\\ge 1$ and $q\\ge 2$ be integers. Take the star $K_{1,m}$ with center $0$ and $m$ leaves, with local Hilbert space $\\mathbb C^q$ at every vertex.",
+      "id": "graph-domain",
+      "lean_fragment": "exact ∀ (m q : ℕ), 0 < m → 2 ≤ q →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the two-dimensional single-site permutation space, write $u$ and $v$ for the normalized vectorizations of the identity and the swap on two copies. Use the orthonormal basis formed by normalizing $u+v$ and $u-v$, in that order. The range of the edge projector in its two active sites is spanned by $u\\otimes u$ and $v\\otimes v$.",
+      "id": "haar-edge-projection",
+      "lean_fragment": "    let weight : Bool → ℝ := fun b => if b then (q : ℝ) - 1 else (q : ℝ) + 1\n    let pairProjection : Bool → Bool → Bool → Bool → ℝ := fun a b c d =>\n      if a = b then\n        if c = d then weight a * weight c / (2 * ((q : ℝ)^2 + 1)) else 0\n      else if c ≠ d then 1 / 2 else 0\n    let Site := Sum Bool (Fin (q^4 - 2))\n    let Index := Site × (Fin m → Site)\n    let fullPair : Site → Site → Site → Site → ℂ := fun a b c d =>\n      match a, b, c, d with\n      | Sum.inl x, Sum.inl y, Sum.inl z, Sum.inl w => (pairProjection x y z w : ℂ)\n      | _, _, _, _ => 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At each step choose a leaf $i$ uniformly and independently, draw an independent normalized Haar unitary on $\\mathbb C^q\\otimes\\mathbb C^q$ at the center and leaf, and extend it by the identity to the other sites. Let $P_i$ be the average of $\\overline U\\otimes\\overline U\\otimes U\\otimes U$ for that edge, where the bar is entrywise conjugation. The one-step vectorized second moment is $M=m^{-1}\\sum_{i=1}^m P_i$. Independent steps give powers of $M$.",
+      "id": "full-one-step-moment",
+      "lean_fragment": "    let moment : Matrix Index Index ℂ := fun x y =>\n      ((m : ℂ)⁻¹) * Finset.univ.sum (fun i : Fin m =>\n        if ∀ j : Fin m, j ≠ i → x.2 j = y.2 j then\n          fullPair x.1 (x.2 i) y.1 (y.2 i)\n        else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $1\\le k\\le m$, let $S_k$ be the sum of the $k$ edge projectors of a star with $k$ leaves, restricted to the product of the two-dimensional permutation spaces. Let $B_{q,k}$ be the matrix of left multiplication $A\\mapsto S_k A$ on the space of matrices invariant under simultaneous permutation of the row and column leaves. An orbit is indexed by the two center bits and the counts of the four ordered pairs of leaf bits.",
+      "id": "active-star-orbits",
+      "lean_fragment": "    let Orbit : ℕ → Type := fun k =>\n      Bool × Bool × Fin (k + 1) × Fin (k + 1) × Fin (k + 1)\n    let orbitOf : (k : ℕ) →\n        Bool → (Fin k → Bool) → Bool → (Fin k → Bool) → Orbit k :=\n      fun k a x b y =>\n        let count : Bool → Bool → Fin (k + 1) := fun c d =>\n          ⟨(Finset.univ.filter (fun j : Fin k => x j = c ∧ y j = d)).card % (k + 1),\n            Nat.mod_lt _ (Nat.succ_pos k)⟩\n        (a, b, count false false, count false true, count true false)\n    let orbitMatrix : (k : ℕ) → Matrix (Orbit k) (Orbit k) ℝ := fun k o p =>\n      let (a, b, n00, n01, n10) := o\n      let t00 : ℕ := n00.val\n      let t01 : ℕ := t00 + n01.val\n      let t10 : ℕ := t01 + n10.val\n      if t10 ≤ k then\n        let x : Fin k → Bool := fun j => decide (t01 ≤ j.val)\n        let y : Fin k → Bool := fun j =>\n          decide ((t00 ≤ j.val ∧ j.val < t01) ∨ t10 ≤ j.val)\n        Finset.univ.sum (fun i : Fin k =>\n          Finset.univ.sum (fun c : Bool => Finset.univ.sum (fun d : Bool =>\n          if orbitOf k c (fun j => if j = i then d else x j) b y = p then\n            pairProjection a (x i) c d\n          else 0)))\n      else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that the set of distinct eigenvalues of the full operator is\n$$R=\\{0\\}\\cup\\bigcup_{k=1}^{m}\\{r\\in\\mathbb R:\\det(mrI-B_{q,k})=0\\}.$$",
+      "id": "full-spectrum",
+      "lean_fragment": "    let starRoot : ℝ → Prop := fun r =>\n      r = 0 ∨ ∃ k : ℕ, 0 < k ∧ k ≤ m ∧\n        Matrix.det (((m : ℝ) * r) • (1 : Matrix (Orbit k) (Orbit k) ℝ) -\n          orbitMatrix k) = 0\n    ∃ (roots : List ℝ) (lead : ℝ),\n      roots.Nodup ∧ (∀ r : ℝ, r ∈ roots ↔ starRoot r) ∧\n      lead ∈ roots ∧ lead < 1 ∧ (∀ r : ℝ, r ∈ roots → r < 1 → r ≤ lead) ∧\n      (∀ r : ℝ, starRoot r ↔\n        ∃ v : Index → ℂ, v ≠ 0 ∧ moment.mulVec v = (r : ℂ) • v) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Determine the full eigenspace of $M$ at its largest eigenvalue $\\lambda<1$, for every star size and local dimension in the model. Here the eigenvalue $1$ corresponds to the fixed space of the global Haar moment. The desired eigenspace governs the leading term of the moment's decay toward Haar.",
+      "id": "dominant-root",
+      "lean_fragment": "lead ∈ roots ∧ lead < 1 ∧ (∀ r : ℝ, r ∈ roots → r < 1 → r ≤ lead)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $\\lambda=\\max\\{r\\in R:r<1\\}$, verify that\n$$Q=\\prod_{r\\in R\\setminus\\{\\lambda\\}}\\frac{M-rI}{\\lambda-r}$$\nis the orthogonal projector onto the desired eigenspace. Its columns span that space, including when the eigenvalue has multiplicity greater than one.",
+      "id": "orthogonal-projector",
+      "lean_fragment": "      let projector : Matrix Index Index ℂ := roots.foldl\n        (fun acc r => if r = lead then acc else\n          acc * (((lead - r : ℝ) : ℂ)⁻¹ • (moment - (r : ℂ) • 1))) 1\n      projector * projector = projector ∧\n      projector.conjTranspose = projector ∧\n      ∀ v : Index → ℂ, projector.mulVec v = v ↔ moment.mulVec v = (lead : ℂ) • v",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3af1c2aae651db6f115d1c70a41a100cb8abccba",
+  "reading": {
+    "en": {
+      "contribution": "The registered proposition gives an exact finite matrix prescription indexed by leaf permutation orbits, characterizes the full distinct spectrum, and identifies the entire leading decaying eigenspace by an orthogonal spectral projection. The construction uses the general local dimension in the source model.",
+      "credit": "Daniel Belkin, James Allen and Bryan K. Clark posed the star graph eigenvector question in the final paragraph of Section Six point Two on page fifteen of their second arXiv version dated July twenty-fourth, twenty twenty-six. The orbit matrix and spectral projection are the formalization prepared for this entry.",
+      "motivation": "The star graph displays a growing difference between collision error and multiplicative design error. The authors propose determining its dominant eigenvectors to understand how much of each experimental state lies in the leading decaying eigenspace.",
+      "statement": "Determine the full eigenspace of $M$ at its largest eigenvalue $\\lambda<1$, for every star size and local dimension in the model. Here the eigenvalue $1$ corresponds to the fixed space of the global Haar moment. The desired eigenspace governs the leading term of the moment's decay toward Haar.\n\nThe formal target asks for an exact projector onto this eigenspace by using the permutation symmetry of the leaves. For the two-dimensional single-site permutation space, write $u$ and $v$ for the normalized vectorizations of the identity and the swap on two copies. Use the orthonormal basis formed by normalizing $u+v$ and $u-v$, in that order. The range of the edge projector in its two active sites is spanned by $u\\otimes u$ and $v\\otimes v$. For $1\\le k\\le m$, let $S_k$ be the sum of the $k$ edge projectors of a star with $k$ leaves, restricted to the product of the two-dimensional permutation spaces. Let $B_{q,k}$ be the matrix of left multiplication $A\\mapsto S_k A$ on the space of matrices invariant under simultaneous permutation of the row and column leaves. An orbit is indexed by the two center bits and the counts of the four ordered pairs of leaf bits.\n\nShow that the set of distinct eigenvalues of the full operator is\n$$R=\\{0\\}\\cup\\bigcup_{k=1}^{m}\\{r\\in\\mathbb R:\\det(mrI-B_{q,k})=0\\}.$$\nFor $\\lambda=\\max\\{r\\in R:r<1\\}$, verify that\n$$Q=\\prod_{r\\in R\\setminus\\{\\lambda\\}}\\frac{M-rI}{\\lambda-r}$$\nis the orthogonal projector onto the desired eigenspace. Its columns span that space, including when the eigenvalue has multiplicity greater than one.",
+      "title": "The dominant eigenspace of the star-graph second moment"
+    },
+    "zh": {
+      "contribution": "登记命题通过叶子同时置换轨道上的有限矩阵精确刻画完整互异谱，并用正交谱投影恢复整个主导衰减特征空间。局部维数采用论文通用模型的取值范围。",
+      "credit": "Daniel Belkin、James Allen 与 Bryan K. Clark 在二零二六年七月二十四日的预印本第二版第十五页第六节第二小节末段提出星图主导特征向量问题。轨道矩阵与谱投影构造是本题登记采用的形式化表述。",
+      "motivation": "星图的碰撞误差与乘性设计误差具有不同的衰减表现。原作者建议确定主导特征向量，以理解不同实验状态在主导衰减特征空间中的投影大小。",
+      "statement": "对模型中每个星图大小与局部维数，求 $M$ 的严格小于 $1$ 的最大特征值 $\\lambda$ 所对应的完整特征空间。特征值 $1$ 对应全局 Haar 矩的固定空间，所求特征空间控制二阶矩趋向 Haar 时的主导衰减项。\n\n形式化目标利用叶子置换对称性给出该特征空间的精确投影。记 $u$、$v$ 为双拷贝上的恒等与交换算子的归一化向量化结果。在二维单站点置换空间中，依次将 $u+v$ 与 $u-v$ 归一化，得到一组正交归一基。边投影在两个作用站点上的像由 $u\\otimes u$ 与 $v\\otimes v$ 张成。对 $1\\le k\\le m$，记 $S_k$ 为具有 $k$ 个叶子的星图的边投影之和，限制在各站点二维置换空间的张量积上。记 $B_{q,k}$ 为左乘映射 $A\\mapsto S_k A$ 在行、列叶子同时置换不变的矩阵空间上的矩阵。每条轨道由两个中心比特及四种叶子有序比特对的计数确定。\n\n证明完整算子的互异特征值集合为\n$$R=\\{0\\}\\cup\\bigcup_{k=1}^{m}\\{r\\in\\mathbb R:\\det(mrI-B_{q,k})=0\\}.$$\n取 $\\lambda=\\max\\{r\\in R:r<1\\}$，验证\n$$Q=\\prod_{r\\in R\\setminus\\{\\lambda\\}}\\frac{M-rI}{\\lambda-r}$$\n是到所求特征空间的正交投影。即使该特征值有重数，投影矩阵的列也张成整个特征空间。",
+      "title": "星图二阶矩的主导特征空间"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-054634-7F09-StarGraphSecondMomentDominantEigenspace",
+  "review_scope": {
+    "boundary_cases": "The single-edge star and local dimension two are included. The zero block guarantees a subunit eigenvalue. Invalid orbit counts receive zero padding, and the explicit zero root absorbs that padding. Distinct-root multiplication skips the selected root, including in the case of repeated eigenspace multiplicities.",
+    "correspondence": {
+      "conclusion": "The proposition identifies every distinct eigenvalue by the finite family of orbit determinants and gives the orthogonal projection onto the full eigenspace of the largest eigenvalue strictly below one, with the fixed-vector characterization for every full-space vector.",
+      "correspondence": "Each active-site sector has the restricted edge sum divided by the original edge count. The invariant matrix left multiplication encodes its spectrum, with the zero padding absorbed by the explicit zero root. The interpolation polynomial selects the desired full eigenspace.",
+      "definitions": "The Haar edge moment uses the product of the conjugated first two and unconjugated last two factors in Equation Three, expressed in the normalized sum and difference permutation basis. The full space has an orthogonal complement at each site. The source graph ensemble samples uniformly among edges.",
+      "hypotheses": "There is at least one star leaf and the common integer local dimension is at least two. Independent normalized Haar gates and independent uniform edge selections give the stated one-step operator. The general dimension uses the general model in Section Two point One.",
+      "reviewer": "site-review-mzNV-PeRd0Y7Y_R8GMu7m494fFRk9qTm0OgsY4tWB74",
+      "scope": "The source asks for dominant eigenvectors of the star graph. It uses qubits in the numerical plots and supplies a general local-dimension model. The exact spectral-orbit and projector construction is the chosen formulation of this question, preserving the full space and all multiplicities. The separate even-depth permuted-brickwork question occurs in Section Five point Two.",
+      "source_statement": "The final paragraph of Section Six point Two asks whether determining the dominant eigenvectors of the star graph could explain the difference between collision and design errors. The leading decay eigenspace is defined in Section Three point Two and Appendix A subsection Twelve."
+    },
+    "dependencies": "The target imports Mathlib and uses finite sums, matrices, determinants, lists and complex conjugate transpose. Its model corresponds to source equations Two, Three, Nine, Thirteen, Fourteen and Ninety, together with the Haar projector observation in Appendix A subsection Eight. Elaborating and verifying the Lean target is assigned to the service and topic CI.",
+    "domains": "Natural-number leaf counts and local dimensions are universally quantified. The vector space is complex and finite, with a full four-factor local coordinate space at each site. The orbit determinants use real matrices and real spectral roots.",
+    "nonvacuity": "A one-edge, dimension-two instance exists. In every permitted dimension the local orthogonal complement is nonempty, the total number of leaves is positive, and the root zero corresponds to a nonzero full-space vector. The selected subunit root therefore exists as a finite maximum.",
+    "preparer": "site-publication-3af1c2aae651db6f115d1c70a41a100cb8abccba",
+    "reviewer": "site-review-mzNV-PeRd0Y7Y_R8GMu7m494fFRk9qTm0OgsY4tWB74",
+    "source_sha256": "d4a488cd3364787d36c39eb987e9cf0c1ab1661b1d97ad585ffce96fd41153c5",
+    "target_digest": "8ba820a91fdfb913a0fd4426c3ce5ad835c907680f6d1f64346f9cb50002df89"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Daniel Belkin",
+      "James Allen",
+      "Bryan K. Clark"
+    ],
+    "locator": "Final paragraph of Section Six point Two, page Fifteen. The single-step operator and its ordering are defined in Sections Two point One and Three point Two.",
+    "path": "README.md",
+    "prior_credit": "Belkin, Allen, and Clark proposed determining the dominant eigenvectors of the star graph. The projection formula using leaf permutation symmetry is a formulation of the task for this publication.",
+    "revision": "3af1c2aae651db6f115d1c70a41a100cb8abccba",
+    "sha256": "d4a488cd3364787d36c39eb987e9cf0c1ab1661b1d97ad585ffce96fd41153c5"
+  },
+  "source_digest": "d4a488cd3364787d36c39eb987e9cf0c1ab1661b1d97ad585ffce96fd41153c5",
+  "sources": {
+    "README.md": {
+      "sha256": "d4a488cd3364787d36c39eb987e9cf0c1ab1661b1d97ad585ffce96fd41153c5"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop := by\n  classical\n  exact ∀ (m q : ℕ), 0 < m → 2 ≤ q →\n    let weight : Bool → ℝ := fun b => if b then (q : ℝ) - 1 else (q : ℝ) + 1\n    let pairProjection : Bool → Bool → Bool → Bool → ℝ := fun a b c d =>\n      if a = b then\n        if c = d then weight a * weight c / (2 * ((q : ℝ)^2 + 1)) else 0\n      else if c ≠ d then 1 / 2 else 0\n    let Site := Sum Bool (Fin (q^4 - 2))\n    let Index := Site × (Fin m → Site)\n    let fullPair : Site → Site → Site → Site → ℂ := fun a b c d =>\n      match a, b, c, d with\n      | Sum.inl x, Sum.inl y, Sum.inl z, Sum.inl w => (pairProjection x y z w : ℂ)\n      | _, _, _, _ => 0\n    let moment : Matrix Index Index ℂ := fun x y =>\n      ((m : ℂ)⁻¹) * Finset.univ.sum (fun i : Fin m =>\n        if ∀ j : Fin m, j ≠ i → x.2 j = y.2 j then\n          fullPair x.1 (x.2 i) y.1 (y.2 i)\n        else 0)\n    let Orbit : ℕ → Type := fun k =>\n      Bool × Bool × Fin (k + 1) × Fin (k + 1) × Fin (k + 1)\n    let orbitOf : (k : ℕ) →\n        Bool → (Fin k → Bool) → Bool → (Fin k → Bool) → Orbit k :=\n      fun k a x b y =>\n        let count : Bool → Bool → Fin (k + 1) := fun c d =>\n          ⟨(Finset.univ.filter (fun j : Fin k => x j = c ∧ y j = d)).card % (k + 1),\n            Nat.mod_lt _ (Nat.succ_pos k)⟩\n        (a, b, count false false, count false true, count true false)\n    let orbitMatrix : (k : ℕ) → Matrix (Orbit k) (Orbit k) ℝ := fun k o p =>\n      let (a, b, n00, n01, n10) := o\n      let t00 : ℕ := n00.val\n      let t01 : ℕ := t00 + n01.val\n      let t10 : ℕ := t01 + n10.val\n      if t10 ≤ k then\n        let x : Fin k → Bool := fun j => decide (t01 ≤ j.val)\n        let y : Fin k → Bool := fun j =>\n          decide ((t00 ≤ j.val ∧ j.val < t01) ∨ t10 ≤ j.val)\n        Finset.univ.sum (fun i : Fin k =>\n          Finset.univ.sum (fun c : Bool => Finset.univ.sum (fun d : Bool =>\n          if orbitOf k c (fun j => if j = i then d else x j) b y = p then\n            pairProjection a (x i) c d\n          else 0)))\n      else 0\n    let starRoot : ℝ → Prop := fun r =>\n      r = 0 ∨ ∃ k : ℕ, 0 < k ∧ k ≤ m ∧\n        Matrix.det (((m : ℝ) * r) • (1 : Matrix (Orbit k) (Orbit k) ℝ) -\n          orbitMatrix k) = 0\n    ∃ (roots : List ℝ) (lead : ℝ),\n      roots.Nodup ∧ (∀ r : ℝ, r ∈ roots ↔ starRoot r) ∧\n      lead ∈ roots ∧ lead < 1 ∧ (∀ r : ℝ, r ∈ roots → r < 1 → r ≤ lead) ∧\n      (∀ r : ℝ, starRoot r ↔\n        ∃ v : Index → ℂ, v ≠ 0 ∧ moment.mulVec v = (r : ℂ) • v) ∧\n      let projector : Matrix Index Index ℂ := roots.foldl\n        (fun acc r => if r = lead then acc else\n          acc * (((lead - r : ℝ) : ℂ)⁻¹ • (moment - (r : ℂ) • 1))) 1\n      projector * projector = projector ∧\n      projector.conjTranspose = projector ∧\n      ∀ v : Index → ℂ, projector.mulVec v = v ↔ moment.mulVec v = (lead : ℂ) • v\n",
+    "state": "preparing",
+    "target_digest": "8ba820a91fdfb913a0fd4426c3ce5ad835c907680f6d1f64346f9cb50002df89"
+  },
+  "target_id": "proposition"
+}

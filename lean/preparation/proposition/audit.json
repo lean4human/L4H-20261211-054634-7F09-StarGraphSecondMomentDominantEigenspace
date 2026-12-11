@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A single leaf and local dimension two are both included; a graph with no edges is excluded.",
+      "clause": "graph-domain",
+      "conclusion": "All subsequent spectral and projector conclusions must hold for every such pair of parameters.",
+      "definitions": "A star has one center and as many leaves as edges, with a common local Hilbert dimension.",
+      "dependencies": "Section Two point One defines the general local dimension, and Section Three defines graph sampling.",
+      "hypotheses": "Positive leaf count and local dimension at least two are precisely the explicit domain conditions.",
+      "nonvacuity": "The admissible domain contains a one-edge star on two sites of local dimension two.",
+      "quantifiers": "Both natural-number parameters are universally quantified before the conclusions.",
+      "scope_and_credit": "The star question is posed by Belkin, Allen and Clark on page fifteen. The all-dimension scope uses their general model, while their numerical figures use qubits.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At local dimension two the weights are three and one, and the complement remains nonempty. The center and one leaf already support the two active-site rank-one parity projections.",
+      "clause": "haar-edge-projection",
+      "conclusion": "The even sector entries are the products of the two weights divided by twice the dimension squared plus twice one. The odd sector entries are one half. Mixed parity entries vanish. The site index retains the remaining dimension to the fourth power minus two coordinates, so the edge projection acts in the full physical space.",
+      "definitions": "The plus basis vector is the false bit and the minus basis vector is the true bit. The two normalized permutation vectors have inner product equal to the reciprocal local dimension. In the even parity sector the edge image is the line with coefficients given by the dimension plus one and the dimension minus one, and in the odd sector the image is the equal-coefficient line. FullPair vanishes whenever an active site lies in the orthogonal complement.",
+      "dependencies": "Equation Nine in Section Two point Three supplies the permutation vectors. Appendix A subsection Eight identifies the local Haar moment as an orthogonal projection, and the two-site commutant is spanned by the identity and swap.",
+      "hypotheses": "Local dimension at least two makes the sum and difference directions nonzero and the projection denominators positive.",
+      "nonvacuity": "The normalized identity and swap are independent at every permitted dimension. Both parity lines are present and the orthogonal complement is retained.",
+      "quantifiers": "The coefficients apply to every allowed local dimension, and to all row and column bits of each edge.",
+      "scope_and_credit": "The authors provide the permutation-space description and Haar projection setting. The real orthonormal coordinates and explicit coefficients are the formulation of this entry.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With one leaf there are no unselected sites and the matrix is just the two-site Haar projector.",
+      "clause": "full-one-step-moment",
+      "conclusion": "The reciprocal of the total leaf count gives exactly the uniform one-step moment in the adapted product basis. Independence yields its powers in the source model.",
+      "definitions": "Each summand applies fullPair to the center and selected leaf, and requires every other leaf coordinate to agree, implementing the tensor identity on unselected sites.",
+      "dependencies": "Equations Two and Three fix the four-factor moment convention. Section Three fixes uniform edges. Appendix A subsection Eight gives the average of projections and Appendix A subsection Twelve gives independent powers.",
+      "hypotheses": "The sampling is uniform over the nonempty edge set and uses a normalized local Haar gate independently at each step.",
+      "nonvacuity": "All matrix indices exist and the averaging denominator is nonzero by positive leaf count.",
+      "quantifiers": "The sum covers every leaf of a fixed admissible star with equal weight, for all full row and column coordinates.",
+      "scope_and_credit": "The graph-sampled operator belongs to the original paper. The Lean matrix expresses it in a basis adapted to the single-site commutant.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For one active leaf each genuine orbit is represented by one pair of leaf bits. Triples whose sum exceeds the number of leaves give zero rows and are never returned by orbitOf.",
+      "clause": "active-star-orbits",
+      "conclusion": "The row formula sums over each edge and replacement row bits, leaving the column bits and nonselected row leaves fixed. It therefore gives left multiplication by the unaveraged restricted edge sum in orbit coordinates. Unrealizable triples pad the matrix by zero rows and columns, adding at most the root zero already included in the stated spectrum.",
+      "definitions": "The orbit records the row and column center bits and the counts of false-false, false-true and true-false leaf pairs. The remaining count is determined by the total. The representative places those three kinds in order, followed by the true-true pairs.",
+      "dependencies": "The source graph sampling and permutation vectors justify the restricted edge operators. Simultaneous permutation symmetry makes the orbit values sufficient to express the specified left multiplication.",
+      "hypotheses": "Every legitimate orbit has nonnegative counts whose sum is at most the active leaf count. Counting modulo the leaf count plus one preserves each actual count.",
+      "nonvacuity": "The all-false configuration realizes a legitimate orbit for every active leaf count. The invariant matrix space contains the identity matrix.",
+      "quantifiers": "The matrix is defined for each natural active leaf count, and the spectral condition uses precisely positive counts up to the full leaf count.",
+      "scope_and_credit": "The orbit-coordinate reduction is the explicit formalization for the authors’ request on page fifteen. It is an approach to computing the requested space.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero includes the blocks with no active leaves and any zero eigenvalue of a legitimate orbit block. Padding contributes only zero. The one-edge star has only zero and one as distinct eigenvalues.",
+      "clause": "full-spectrum",
+      "conclusion": "Both directions of the root and eigenvector correspondence are explicit. The left multiplication on invariant matrices has the same spectrum as the restricted edge sum because the invariant space contains the identity and is closed under multiplication by that sum. The duplicate-free list realizes the finite set of distinct real eigenvalues.",
+      "definitions": "The determinant uses the real orbit matrix, the scalar identity multiplied by the original total edge count and the proposed eigenvalue. Zero is also included explicitly. The full moment is Hermitian because it is an average of orthogonal edge projections.",
+      "dependencies": "The finite-dimensional spectral theorem applies to the self-adjoint full moment. The simultaneous orbit construction describes all active blocks, and every active count up to the total can be realized.",
+      "hypotheses": "The active block with positive count retains the full edge normalization. A center in the orthogonal complement or a center with no active leaves gives a zero block.",
+      "nonvacuity": "The full complement is nonempty for every allowed local dimension, so there is a nonzero vector killed by the full moment and the root set is nonempty.",
+      "quantifiers": "For every real number, root membership is equivalent to having a nonzero complex eigenvector of the full moment. The list contains distinct entries and covers every such root.",
+      "scope_and_credit": "The paper asks for the dominant eigenvectors, while the determinant characterization is the entry’s exact spectral construction serving that question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The root zero still qualifies when one edge leaves no positive decaying eigenvalue. Local dimension two allows a nontrivial complement.",
+      "clause": "dominant-root",
+      "conclusion": "The target selects the maximal subunit root exactly, retaining its full eigenspace. All higher spectral values in the source setting consist of the fixed eigenvalue one.",
+      "definitions": "The leading decay eigenvalue is the largest strictly subunit eigenvalue of the one-step moment. The top eigenvalue one describes the global Haar fixed subspace.",
+      "dependencies": "Section Three point Two, equations Thirteen and Fourteen, and Appendix A subsection Twelve, equation Ninety, specify the leading spectral contribution after removing the Haar fixed space.",
+      "hypotheses": "The moment is a convex average of orthogonal projections, and on the connected star the edge fixed-space intersection is the global permutation space.",
+      "nonvacuity": "The zero block supplies a subunit root. Finiteness of the spectral set ensures the existence of a largest subunit member.",
+      "quantifiers": "The selected root is a member of the full real spectral list and dominates every other member strictly below one.",
+      "scope_and_credit": "The identification of the dominant decay mode comes from Belkin, Allen and Clark. Their explicit request is to determine its eigenvectors in the star case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If the distinct roots are zero and one and the leading root is zero, the product has one factor and gives the complement of the Haar projection. Degenerate leading roots still give the entire eigenspace.",
+      "clause": "orthogonal-projector",
+      "conclusion": "The three concluding obligations give idempotence, self-adjointness and equality of the fixed space with the selected eigenspace in both directions. The range of an idempotent is its fixed space, so all columns span the full desired space with any multiplicity.",
+      "definitions": "The fold starts with the identity and multiplies by each factor of the specified matrix interpolation polynomial. The selected root is skipped. Matrix conjugate transpose and idempotence characterize the orthogonal projection.",
+      "dependencies": "Finite-dimensional Hermitian spectral calculus evaluates the polynomial as one at the leading root and zero at every other distinct root.",
+      "hypotheses": "The root list is finite and has no duplicates. Excluding the selected root makes each scalar denominator nonzero. The moment is Hermitian, so the spectral projections are orthogonal.",
+      "nonvacuity": "The list includes the leading root and one is distinct from it. The leading root has a nonzero eigenvector by the preceding equivalence.",
+      "quantifiers": "The formula uses all distinct roots other than the selected root, and the fixed-vector equivalence ranges over every vector in the full physical index space.",
+      "scope_and_credit": "The projection construction is the entry’s mathematical formulation of the original authors’ full dominant-eigenvector question, whose open location is page fifteen of version two.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "6d9a228bacdfa30751e4bd05291bb544d940afaf09a0b1a7e8afce0a0608da85",
+  "repository": "lean4human/L4H-20261211-054634-7F09-StarGraphSecondMomentDominantEigenspace",
+  "reviewer_operation": "site-review-mzNV-PeRd0Y7Y_R8GMu7m494fFRk9qTm0OgsY4tWB74",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The seven anchored clauses cover the full model domain, local permutation-coordinate edge projector, Haar average on the full star, simultaneous leaf permutation orbit matrix, exact bidirectional spectral characterization, maximal strictly subunit root and orthogonal projection onto the entire leading eigenspace. The paper establishes the graph-sampling and spectral conventions and poses the star eigenvector question on page fifteen. The orbit determinant and interpolation projection constitute the registered finite construction. The fixed even-depth permuted-brickwork result concerns the separate page twelve proposal and supplies no proof of this frozen construction.",
+  "source_digest": "d4a488cd3364787d36c39eb987e9cf0c1ab1661b1d97ad585ffce96fd41153c5",
+  "target_id": "proposition"
+}
