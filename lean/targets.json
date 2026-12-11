@@ -24,6 +24,30 @@
           "value": "完整的主导衰减特征空间决定晚期谱贡献，有助于解释碰撞误差与设计误差的差异。"
         }
       },
+      "review": {
+        "boundary_cases": "The single-edge star and local dimension two are included. The zero block guarantees a subunit eigenvalue. Invalid orbit counts receive zero padding, and the explicit zero root absorbs that padding. Distinct-root multiplication skips the selected root, including in the case of repeated eigenspace multiplicities.",
+        "correspondence": {
+          "conclusion": "The proposition identifies every distinct eigenvalue by the finite family of orbit determinants and gives the orthogonal projection onto the full eigenspace of the largest eigenvalue strictly below one, with the fixed-vector characterization for every full-space vector.",
+          "correspondence": "Each active-site sector has the restricted edge sum divided by the original edge count. The invariant matrix left multiplication encodes its spectrum, with the zero padding absorbed by the explicit zero root. The interpolation polynomial selects the desired full eigenspace.",
+          "definitions": "The Haar edge moment uses the product of the conjugated first two and unconjugated last two factors in Equation Three, expressed in the normalized sum and difference permutation basis. The full space has an orthogonal complement at each site. The source graph ensemble samples uniformly among edges.",
+          "hypotheses": "There is at least one star leaf and the common integer local dimension is at least two. Independent normalized Haar gates and independent uniform edge selections give the stated one-step operator. The general dimension uses the general model in Section Two point One.",
+          "reviewer": "site-review-mzNV-PeRd0Y7Y_R8GMu7m494fFRk9qTm0OgsY4tWB74",
+          "scope": "The source asks for dominant eigenvectors of the star graph. It uses qubits in the numerical plots and supplies a general local-dimension model. The exact spectral-orbit and projector construction is the chosen formulation of this question, preserving the full space and all multiplicities. The separate even-depth permuted-brickwork question occurs in Section Five point Two.",
+          "source_statement": "The final paragraph of Section Six point Two asks whether determining the dominant eigenvectors of the star graph could explain the difference between collision and design errors. The leading decay eigenspace is defined in Section Three point Two and Appendix A subsection Twelve."
+        },
+        "dependencies": "The target imports Mathlib and uses finite sums, matrices, determinants, lists and complex conjugate transpose. Its model corresponds to source equations Two, Three, Nine, Thirteen, Fourteen and Ninety, together with the Haar projector observation in Appendix A subsection Eight. Elaborating and verifying the Lean target is assigned to the service and topic CI.",
+        "domains": "Natural-number leaf counts and local dimensions are universally quantified. The vector space is complex and finite, with a full four-factor local coordinate space at each site. The orbit determinants use real matrices and real spectral roots.",
+        "evidence": {
+          "audit_sha256": "a5e8c06b3f27a1d7cbfc1235f711a706277f95cb36dd0ee2515fccb6ed4f9a85",
+          "owner_pull_request": 1,
+          "proposal_sha256": "6d9a228bacdfa30751e4bd05291bb544d940afaf09a0b1a7e8afce0a0608da85"
+        },
+        "nonvacuity": "A one-edge, dimension-two instance exists. In every permitted dimension the local orthogonal complement is nonempty, the total number of leaves is positive, and the root zero corresponds to a nonzero full-space vector. The selected subunit root therefore exists as a finite maximum.",
+        "preparer": "site-publication-3af1c2aae651db6f115d1c70a41a100cb8abccba",
+        "reviewer": "site-review-mzNV-PeRd0Y7Y_R8GMu7m494fFRk9qTm0OgsY4tWB74",
+        "source_sha256": "d4a488cd3364787d36c39eb987e9cf0c1ab1661b1d97ad585ffce96fd41153c5",
+        "target_digest": "8ba820a91fdfb913a0fd4426c3ce5ad835c907680f6d1f64346f9cb50002df89"
+      },
       "source": {
         "authors": [
           "Daniel Belkin",
@@ -36,7 +60,7 @@
         "revision": "3af1c2aae651db6f115d1c70a41a100cb8abccba",
         "sha256": "d4a488cd3364787d36c39eb987e9cf0c1ab1661b1d97ad585ffce96fd41153c5"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "8ba820a91fdfb913a0fd4426c3ce5ad835c907680f6d1f64346f9cb50002df89"
     }
   }
